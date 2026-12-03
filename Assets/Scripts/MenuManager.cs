@@ -1,9 +1,11 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
 public class MenuManager : MonoBehaviour
 {
     [SerializeField] private GameObject quitButton;
+    [SerializeField] private TextMeshProUGUI bestScoreText;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -12,6 +14,11 @@ public class MenuManager : MonoBehaviour
         if (Application.platform == RuntimePlatform.WebGLPlayer && quitButton != null)
         {
             quitButton.SetActive(false);
+        }
+
+        if (bestScoreText != null)
+        {
+            bestScoreText.text = "Best: " + BestScore.Value;
         }
     }
 

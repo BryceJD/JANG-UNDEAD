@@ -66,18 +66,32 @@ public class AnimationManager : MonoBehaviour
             }
         }
 
-        // Start Reload
-        if (ammunition.IsEmpty())
+        // Start Reload: when the gun is empty, or early when the player presses R
+        if (ammunition.IsEmpty() || Input.GetKeyDown(KeyCode.R))
+        {
+            StartReload();
+        }
+
+    }
+
+    // Jang ducks into cover and reloads. Does nothing if the gun is already full
+    // or a reload is already under way.
+    private void StartReload()
+    {
+        if (reloading || ammunition.IsFull()) return;
+
+        // Only when standing: a crouch trigger set while already crouched would wait
+        // and pull Jang back down after his next stand-up.
+        if (!crouching)
         {
             animator.SetTrigger("TriggerCrouch");
             animator.ResetTrigger("TriggerStandUp");
-
-            reloading = true;
-            crouching = true;
-
-            StartCoroutine(Reload());
         }
 
+        reloading = true;
+        crouching = true;
+
+        StartCoroutine(Reload());
     }
 
     // A zombie only dies when a shot was actually fired at it, so the fire rate

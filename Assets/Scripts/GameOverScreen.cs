@@ -10,6 +10,7 @@ public class GameOverScreen : MonoBehaviour
     //Holds the score text and the buttons. Switched off until the player dies
     [SerializeField] private GameObject gameOverPanel;
     [SerializeField] private TextMeshProUGUI finalScoreText;
+    [SerializeField] private TextMeshProUGUI bestScoreText;
 
     private void Awake()
     {
@@ -18,7 +19,11 @@ public class GameOverScreen : MonoBehaviour
 
     public void Show(int finalScore)
     {
+        //Saves the score if it is the best so far on this device
+        bool isNewBest = BestScore.Submit(finalScore);
+
         finalScoreText.text = "Score: " + finalScore;
+        bestScoreText.text = (isNewBest ? "New Best: " : "Best: ") + BestScore.Value;
         gameOverPanel.SetActive(true);
 
         //The canvas group ignores clicks during play so it never blocks a shot

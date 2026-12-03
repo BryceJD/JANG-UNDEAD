@@ -1,3 +1,4 @@
+using System.IO;
 using System.Linq;
 using UnityEditor;
 using UnityEditor.Build.Reporting;
@@ -25,6 +26,7 @@ public static class WebGLBuild
 
         if (summary.result == BuildResult.Succeeded)
         {
+            SetPageTitle();
             Debug.Log("WebGL build written to " + OutputFolder + " (" + (summary.totalSize / (1024 * 1024)) + " MB)");
             return;
         }
@@ -36,5 +38,18 @@ public static class WebGLBuild
         {
             EditorApplication.Exit(1);
         }
+    }
+
+    // Unity's stock web page titles the browser tab "Unity Web Player | <name>".
+    // This makes it the game's name only (Edit > Project Settings > Player > Product Name).
+    private static void SetPageTitle()
+    {
+        string page = Path.Combine(OutputFolder, "index.html");
+        if (!File.Exists(page)) return;
+
+        string name = PlayerSettings.productName;
+        string html = File.ReadAllText(page);
+        html = html.Replace("<title>Unity Web Player | " + name + "</title>", "<title>" + name + "</title>");
+        File.WriteAllText(page, html);
     }
 }

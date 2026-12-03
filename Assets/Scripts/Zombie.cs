@@ -106,13 +106,20 @@ public class Zombie : MonoBehaviour
     {
         anim.Play("ZombieDeath");
 
-        //Talk to the zombie spawner and tell it the location is no longer occupied
-        spawner.locations[occupiedLocation].occupiedLocations = false;
-
         // TODO: 1) find score manager 2) increment score
         ScoreManager.instance.IncreaseScoreByOne();
 
         Destroy(transform.parent.gameObject, 0.5f);
+    }
+
+    // The grave stays taken until the dead zombie has gone,
+    // so a new zombie cannot rise on top of one that is still falling.
+    private void OnDestroy()
+    {
+        if (spawner == null) return;
+
+        //Talk to the zombie spawner and tell it the location is no longer occupied
+        spawner.locations[occupiedLocation].occupiedLocations = false;
     }
 
     // called during the shooting animation

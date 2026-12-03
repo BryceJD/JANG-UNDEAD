@@ -25,6 +25,11 @@ public class Ammunition : MonoBehaviour
         return bulletCount == 0;
     }
 
+    public bool IsFull()
+    {
+        return bulletCount >= maxBulletCount;
+    }
+
     private void UpdateDisplay()
     {
         for (int i = 0; i < bulletIcons.Length; i++)
