@@ -31,15 +31,22 @@ public class AnimationManager : MonoBehaviour
         timeSinceLastShot += Time.deltaTime;
 
         // Stand up
-        if (Input.GetButtonDown("Stand Up Action"))
+        // Only when crouched: a trigger stays set until the animator uses it, so a
+        // stand-up pressed while already standing would wait and play after the next crouch.
+        if (Input.GetButtonDown("Stand Up Action") && crouching)
         {
+            animator.ResetTrigger("TriggerCrouch");
             animator.SetTrigger("TriggerStandUp");
             crouching = false;
         }
 
         // Crouch
-        if (Input.GetButtonDown("Crouch Action"))
+        // Only when standing: a crouch left waiting would pull Jang back into cover on the
+        // next stand-up while "crouching" is still false, letting him shoot without being hit.
+        else if (Input.GetButtonDown("Crouch Action") && !crouching)
         {
+            animator.ResetTrigger("TriggerStandUp");
+            animator.ResetTrigger("TriggerShoot");
             animator.SetTrigger("TriggerCrouch");
             crouching = true;
         }
