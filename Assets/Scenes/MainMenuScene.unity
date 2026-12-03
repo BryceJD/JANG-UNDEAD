@@ -1143,7 +1143,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "<size=72><color=#B68556>Credits</color></size>\n\nDeveloper - Bryce Dell'Anno\n\nCo Developer - Ellie Skillstone\n\nCo Developer - Geoffrey Mugford\n\nMusic - \"Lasso Lady\" by congusbongus"
+  m_text: "<size=72><color=#B68556>Credits</color></size>\n\nDeveloper - Bryce Dell'Anno\n\nMusic - \"Lasso Lady\" by congusbongus"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: f2658762d786aa841a33f6c201402761, type: 2}
   m_sharedMaterial: {fileID: -6056329610388769063, guid: f2658762d786aa841a33f6c201402761, type: 2}

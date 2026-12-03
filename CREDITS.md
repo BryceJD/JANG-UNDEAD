@@ -3,8 +3,6 @@
 ## The team
 
 - Developer: Bryce Dell'Anno
-- Co-developer: Ellie Skillstone
-- Co-developer: Geoffrey Mugford
 
 ## Music
 
