@@ -12,6 +12,7 @@ public class Zombie : MonoBehaviour
 
     private ZombieSpawner spawner;
     private bool isStanding;
+    private bool isDead;
 
     public int damage = 2;
     private Health playerHealth;
@@ -43,6 +44,8 @@ public class Zombie : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        if (isDead) return;
+
         //Increase the shoot timer in seconds
         timer += Time.deltaTime;
         //If the shoot timer is greater than the current shoot delay
@@ -70,33 +73,19 @@ public class Zombie : MonoBehaviour
         isStanding = false;
     }
 
-    //There is a built in Unity function called OnMouseDown which detects when an object has been clicked
-    //The object needs to have a collider for this to work
-    private void OnMouseDown()
+    // Called by the player's AnimationManager when a shot lands on this zombie.
+    // Returns true if the shot killed it. A zombie that is still rising, or is
+    // already dying, cannot be killed (or scored) again.
+    public bool TryKill()
     {
-        if (!isStanding)
+        if (!isStanding || isDead)
         {
-            return;
+            return false;
         }
 
-        //Check if the player is idling
-        GameObject player = GameObject.FindWithTag("Player");
-        // early return (only available in a void method) => stop doing anything
-        if (player == null)
-        {
-            // do nothing and stop here
-            return;
-        }
-
-        //Check if the player is crouching or reloading (by talking to the AnimationManager)
-        //If they are, then return (stop running the code)
-        AnimationManager animationManager = player.GetComponent<AnimationManager>();
-        if (animationManager.crouching || animationManager.reloading)
-        {
-            return;
-        }
-
+        isDead = true;
         Die();
+        return true;
     }
 
     private void Die()
@@ -115,6 +104,8 @@ public class Zombie : MonoBehaviour
     // called during the shooting animation
     public void ShootPlayer()
     {
+        if (isDead) return;
+
         //Check if the player is idling
         GameObject player = GameObject.FindWithTag("Player");
         // early return (only available in a void method) => stop doing anything

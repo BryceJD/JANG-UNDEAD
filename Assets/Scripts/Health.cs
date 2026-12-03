@@ -15,6 +15,8 @@ public Slider healthBarSlider;
 
     private bool isHitRoutineRunning = false;
     private bool isDead = false;
+
+    public bool IsDead => isDead;
   
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created

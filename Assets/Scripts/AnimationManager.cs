@@ -9,12 +9,16 @@ public class AnimationManager : MonoBehaviour
     public bool crouching;
     public AudioSource rechamber;
     [SerializeField] private Ammunition ammunition;
+    private Health health;
+    private Camera mainCamera;
     private float timeSinceLastShot = 0f;
     public float fireRate = 0.5f; // Adjust as needed
 
     void Start()
     {
         animator = GetComponent<Animator>();
+        health = GetComponent<Health>();
+        mainCamera = Camera.main;
         crouching = true;
     }
 
@@ -22,6 +26,7 @@ public class AnimationManager : MonoBehaviour
     void Update()
     {
         if (reloading) return;
+        if (health != null && health.IsDead) return;
 
         timeSinceLastShot += Time.deltaTime;
 
@@ -47,6 +52,7 @@ public class AnimationManager : MonoBehaviour
                 animator.SetTrigger("TriggerShoot");
                 ammunition.ReduceByOne();
                 timeSinceLastShot = 0f; // reset cooldown
+                HitZombieUnderCursor();
             }
         }
 
@@ -54,7 +60,7 @@ public class AnimationManager : MonoBehaviour
         if (ammunition.IsEmpty())
         {
             animator.SetTrigger("TriggerCrouch");
-            animator.ResetTrigger("Stand Up");
+            animator.ResetTrigger("TriggerStandUp");
 
             reloading = true;
             crouching = true;
@@ -62,6 +68,23 @@ public class AnimationManager : MonoBehaviour
             StartCoroutine(Reload());
         }
 
+    }
+
+    // A zombie only dies when a shot was actually fired at it, so the fire rate
+    // and the ammo count apply to kills as well as to the gun animation.
+    private void HitZombieUnderCursor()
+    {
+        if (mainCamera == null) return;
+
+        Vector2 aimPoint = mainCamera.ScreenToWorldPoint(Input.mousePosition);
+        foreach (Collider2D hit in Physics2D.OverlapPointAll(aimPoint))
+        {
+            Zombie zombie = hit.GetComponent<Zombie>();
+            if (zombie != null && zombie.TryKill())
+            {
+                return;
+            }
+        }
     }
 
     //Coroutine which handles reloading - let's call this Reload
