@@ -35,16 +35,30 @@ public class Zombie : MonoBehaviour
     {
         anim = GetComponent<Animator>();
         spawner = FindAnyObjectByType<ZombieSpawner>();
+        playerHealth = FindAnyObjectByType<Health>();
 
         //The current shoot delay should be a random number between the min and max shoot delay
-        currentShootDelay = Random.Range(minShootDelay, maxShootDelay);
+        currentShootDelay = PickShootDelay();
 
+    }
+
+    //A random shoot delay. The spawner makes it shorter as the score climbs
+    private float PickShootDelay()
+    {
+        float delay = Random.Range(minShootDelay, maxShootDelay);
+        if (spawner != null)
+        {
+            delay *= spawner.ShootDelayMultiplier;
+        }
+        return delay;
     }
 
     // Update is called once per frame
     void Update()
     {
         if (isDead) return;
+        //Stop shooting once the player is dead
+        if (playerHealth != null && playerHealth.IsDead) return;
 
         //Increase the shoot timer in seconds
         timer += Time.deltaTime;
@@ -56,7 +70,7 @@ public class Zombie : MonoBehaviour
             //Randomise the current shoot delay again
             anim.SetTrigger("Shoot");
 
-            currentShootDelay = Random.Range(minShootDelay, maxShootDelay);
+            currentShootDelay = PickShootDelay();
 
             //Reset the timer to zero
             timer = 0f;

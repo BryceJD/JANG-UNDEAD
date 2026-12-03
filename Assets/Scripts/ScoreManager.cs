@@ -13,6 +13,8 @@ public class ScoreManager : MonoBehaviour
     private int currentScore;
     private int startingScore = 0;
 
+    public int CurrentScore => currentScore;
+
     private void Awake()
     {
         instance = this;    
@@ -35,6 +37,6 @@ public class ScoreManager : MonoBehaviour
     private void UpdateDisplay()
     {
         // TODO: update the score text to equal the score number
-        scoreText.text = currentScore.ToString();
+        scoreText.text = "Score: " + currentScore;
     }
 }

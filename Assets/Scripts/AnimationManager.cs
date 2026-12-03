@@ -25,6 +25,9 @@ public class AnimationManager : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        // Update still runs while the game is paused (only timers stop),
+        // so input has to be ignored here or clicks on the pause menu would fire the gun.
+        if (PauseHandler.IsPaused) return;
         if (reloading) return;
         if (health != null && health.IsDead) return;
 

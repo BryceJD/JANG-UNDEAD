@@ -20,6 +20,18 @@ public class ZombieSpawner : MonoBehaviour
     public float minRespawnTime;
     public float maxRespawnTime;
 
+    [Header("Difficulty ramp")]
+    //The score at which the game is as hard as it gets
+    public int scoreForMaxDifficulty = 50;
+    //The respawn times used once the score reaches scoreForMaxDifficulty
+    //(minRespawnTime and maxRespawnTime above are the times at the start of a run)
+    public float minRespawnTimeAtMaxDifficulty = 0.5f;
+    public float maxRespawnTimeAtMaxDifficulty = 2f;
+    //What each zombie's shoot delay is multiplied by at max difficulty (1 = no change, 0.5 = twice as fast)
+    public float shootDelayMultiplierAtMaxDifficulty = 0.5f;
+
+    private Health playerHealth;
+
     //Variable for our current respawn time
     private float currentRespawnTime = 2f;
     //Variale for a timer, which will count up later
@@ -33,15 +45,45 @@ public class ZombieSpawner : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+        playerHealth = FindAnyObjectByType<Health>();
+
         //Picking a random number between min and max respawn time
-        currentRespawnTime = Random.Range(minRespawnTime, maxRespawnTime);
+        currentRespawnTime = PickRespawnTime();
         //assign this to our current respawn time variable
 
+    }
+
+    //How far along the difficulty ramp we are: 0 at the start, 1 at max difficulty
+    public float DifficultyProgress
+    {
+        get
+        {
+            int score = ScoreManager.instance != null ? ScoreManager.instance.CurrentScore : 0;
+            return DifficultyRamp.Progress(score, scoreForMaxDifficulty);
+        }
+    }
+
+    //Zombies multiply their shoot delay by this, so they fire more often as the score climbs
+    public float ShootDelayMultiplier
+    {
+        get { return DifficultyRamp.Scale(1f, shootDelayMultiplierAtMaxDifficulty, DifficultyProgress); }
+    }
+
+    //A random respawn time, from a range that shrinks as the score climbs
+    private float PickRespawnTime()
+    {
+        float progress = DifficultyProgress;
+        float min = DifficultyRamp.Scale(minRespawnTime, minRespawnTimeAtMaxDifficulty, progress);
+        float max = DifficultyRamp.Scale(maxRespawnTime, maxRespawnTimeAtMaxDifficulty, progress);
+        return Random.Range(min, max);
     }
 
     // Update is called once per frame
     void Update()
     {
+        //No new zombies once the player is dead
+        if (playerHealth != null && playerHealth.IsDead) return;
+
         //increase our timer variable in seconds
         timer += Time.deltaTime;
         //When the timer is greater than the current spawn time
@@ -99,7 +141,7 @@ public class ZombieSpawner : MonoBehaviour
 
                 newZombie.GetComponentInChildren<Zombie>().occupiedLocation = indexOfSelectedLocation;
             }
-            currentRespawnTime = Random.Range(minRespawnTime, maxRespawnTime);
+            currentRespawnTime = PickRespawnTime();
             timer = 0;
 
 
