@@ -1,6 +1,5 @@
 using System.Collections;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 
@@ -12,9 +11,14 @@ public int maxPlayerHealth = 20;
 public AudioSource hitSound;
 public GameObject hitSprite;
 public Slider healthBarSlider;
+public GameOverScreen gameOverScreen;
+//How long the death animation gets before the game-over screen appears (JangDeath is 3 seconds long)
+public float gameOverDelay = 3f;
 
     private bool isHitRoutineRunning = false;
     private bool isDead = false;
+
+    public bool IsDead => isDead;
   
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -80,11 +84,10 @@ public Slider healthBarSlider;
         GetComponent<Animator>().SetTrigger("Death");
 
 
-        yield return new WaitForSeconds(5);
+        yield return new WaitForSeconds(gameOverDelay);
 
-        SceneManager.LoadScene("SampleScene");
+        //Show the score with the Retry and Main Menu buttons
+        int finalScore = ScoreManager.instance != null ? ScoreManager.instance.CurrentScore : 0;
+        gameOverScreen.Show(finalScore);
     }
-
-    //For player death sequence we need to make a coroutine to handle animation and game reset. 
-    // 
 }

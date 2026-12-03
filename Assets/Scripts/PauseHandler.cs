@@ -3,18 +3,70 @@ using UnityEngine.SceneManagement;
 
 public class PauseHandler : MonoBehaviour
 {
+    //Other scripts check this so they can ignore input while the game is paused
+    public static bool IsPaused { get; private set; }
+
+    [SerializeField] private GameObject pausePanel;
+
+    private Health health;
+
+    private void Awake()
+    {
+        health = GetComponent<Health>();
+        SetPaused(false);
+    }
+
+    private void OnDestroy()
+    {
+        //Time.timeScale carries over into the next scene, so never leave it at zero
+        SetPaused(false);
+    }
+
     // Update is called once per frame
     void Update()
     {
-        if (Input.GetButtonDown("Cancel"))
-        {
-            // TODO: add a pause screen and a button to load main menu from there
-            LoadMainMenu();
-        }
+        //In a browser Escape also leaves fullscreen, so P pauses as well
+        bool pausePressed = Input.GetButtonDown("Cancel") || Input.GetKeyDown(KeyCode.P);
+        if (!pausePressed) return;
+
+        //The game-over screen has its own buttons
+        if (health != null && health.IsDead) return;
+
+        SetPaused(!IsPaused);
     }
 
-    private void LoadMainMenu()
+    //This function is added to onClick on the Resume button
+    public void Resume()
     {
-        SceneManager.LoadScene("MainMenuScene");
+        SetPaused(false);
+    }
+
+    //This function is added to onClick on the Restart button
+    public void Restart()
+    {
+        SetPaused(false);
+        SceneManager.LoadScene(SceneNames.Game);
+    }
+
+    //This function is added to onClick on the Main Menu button
+    public void LoadMainMenu()
+    {
+        SetPaused(false);
+        SceneManager.LoadScene(SceneNames.MainMenu);
+    }
+
+    private void SetPaused(bool paused)
+    {
+        IsPaused = paused;
+
+        //Stops everything that runs on game time: animations, timers and WaitForSeconds
+        Time.timeScale = paused ? 0f : 1f;
+        //Pauses the music and every sound effect
+        AudioListener.pause = paused;
+
+        if (pausePanel != null)
+        {
+            pausePanel.SetActive(paused);
+        }
     }
 }
