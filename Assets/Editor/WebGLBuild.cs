@@ -1,5 +1,6 @@
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using UnityEditor;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
@@ -27,6 +28,7 @@ public static class WebGLBuild
         if (summary.result == BuildResult.Succeeded)
         {
             SetPageTitle();
+            FitCanvasToPage();
             Debug.Log("WebGL build written to " + OutputFolder + " (" + (summary.totalSize / (1024 * 1024)) + " MB)");
             return;
         }
@@ -50,6 +52,23 @@ public static class WebGLBuild
         string name = PlayerSettings.productName;
         string html = File.ReadAllText(page);
         html = html.Replace("<title>Unity Web Player | " + name + "</title>", "<title>" + name + "</title>");
+        File.WriteAllText(page, html);
+    }
+
+    // The Minimal template (Player > Resolution and Presentation) draws the canvas at a fixed
+    // 960 x 540 and inline, which leaves a few pixels of line space under it. On itch.io that
+    // scrolls a 960 x 540 frame, and in itch's fullscreen the game stays 960 x 540. This makes
+    // the canvas fill the page instead; AspectLock keeps the picture 16:9 on other page shapes.
+    private static void FitCanvasToPage()
+    {
+        string page = Path.Combine(OutputFolder, "index.html");
+        if (!File.Exists(page)) return;
+
+        string html = File.ReadAllText(page);
+        html = html.Replace("<body style=\"text-align: center; padding: 0; border: 0; margin: 0;\">",
+                            "<body style=\"text-align: center; padding: 0; border: 0; margin: 0; overflow: hidden; background: #000;\">");
+        html = Regex.Replace(html, @"(<canvas id=""unity-canvas""[^>]*style="")width: \d+px; height: \d+px;",
+                             "$1display: block; width: 100vw; height: 100vh;");
         File.WriteAllText(page, html);
     }
 }
