@@ -29,6 +29,7 @@ public static class WebGLBuild
         {
             SetPageTitle();
             FitCanvasToPage();
+            SetBrowserCursor();
             Debug.Log("WebGL build written to " + OutputFolder + " (" + (summary.totalSize / (1024 * 1024)) + " MB)");
             return;
         }
@@ -69,6 +70,33 @@ public static class WebGLBuild
                             "<body style=\"text-align: center; padding: 0; border: 0; margin: 0; overflow: hidden; background: #000;\">");
         html = Regex.Replace(html, @"(<canvas id=""unity-canvas""[^>]*style="")width: \d+px; height: \d+px;",
                              "$1display: block; width: 100vw; height: 100vh;");
+        File.WriteAllText(page, html);
+    }
+
+    // The web player hands the browser the Player Settings cursor (Player > Default Cursor) as a
+    // 128 x 128 image with its click point at the top-left corner, whatever the image's size and
+    // Cursor Hotspot. This puts the same image and hotspot in the page's own cursor rule, which
+    // wins over Unity's, so the browser draws the cursor at its real size and aims from the hotspot.
+    // Browsers ignore cursor images bigger than 128 x 128.
+    private static void SetBrowserCursor()
+    {
+        string page = Path.Combine(OutputFolder, "index.html");
+        Texture2D cursor = PlayerSettings.defaultCursor;
+        if (!File.Exists(page) || cursor == null) return;
+
+        string image = AssetDatabase.GetAssetPath(cursor);
+        if (!image.EndsWith(".png", System.StringComparison.OrdinalIgnoreCase))
+        {
+            Debug.LogWarning("The default cursor " + image + " is not a PNG, so the web page keeps Unity's cursor");
+            return;
+        }
+
+        Vector2 hotspot = PlayerSettings.cursorHotspot;
+        string rule = "<style>#unity-canvas { cursor: url(data:image/png;base64," + System.Convert.ToBase64String(File.ReadAllBytes(image)) + ") "
+                      + Mathf.RoundToInt(hotspot.x) + " " + Mathf.RoundToInt(hotspot.y) + ", crosshair !important; }</style>";
+
+        string html = File.ReadAllText(page);
+        html = html.Replace("</head>", "  " + rule + "\n  </head>");
         File.WriteAllText(page, html);
     }
 }
