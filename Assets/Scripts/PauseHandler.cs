@@ -35,6 +35,17 @@ public class PauseHandler : MonoBehaviour
         SetPaused(!IsPaused);
     }
 
+    //Clicking outside the game (another window, or itch.io's fullscreen button) pauses a run.
+    //Run In Background (Player settings) keeps the game drawing meanwhile, so the pause menu
+    //shows instead of a frozen or blank picture.
+    private void OnApplicationFocus(bool hasFocus)
+    {
+        if (hasFocus || IsPaused) return;
+        if (health != null && health.IsDead) return;
+
+        SetPaused(true);
+    }
+
     //This function is added to onClick on the Resume button
     public void Resume()
     {
